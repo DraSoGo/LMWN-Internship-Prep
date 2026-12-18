@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260">
+<defs>
+<pattern id="city" width="125" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+<rect width="125" height="90" fill="#cceddc"/><path stroke="#abdcc9" stroke-width="7" d="M0 5H125M6 0V90M54 5V90M54 60H125"/>
+</pattern></defs>
+<rect width="440" height="260" fill="url(#city)"/>
+<path d="M270 -20C299 80 433 82 377 290" stroke="#92d6ec" stroke-width="28" fill="none"/>
+<path d="M0 210L122 157 155 221 320 155 295 92 388 52" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
+<path d="M0 210L122 157 155 221 320 155 295 92 388 52" fill="none" stroke="#067551" stroke-width="5" stroke-dasharray="9 5" stroke-linejoin="round"/>
+<g stroke="#123e39" stroke-linejoin="round" stroke-width="4">
+<path d="M386 59Q342 20 386 12Q430 20 386 59Z" fill="#ff8554"/><circle cx="386" cy="30" r="7" fill="white"/>
+<ellipse cx="187" cy="197" rx="104" ry="9" fill="#19634c" opacity=".18" stroke="none"/>
+<g fill="#203d3a"><circle cx="123" cy="172" r="25"/><circle cx="253" cy="172" r="25"/></g>
+<g fill="#fff"><circle cx="123" cy="172" r="12"/><circle cx="253" cy="172" r="12"/></g>
+<path d="M90 169q3-39 40-39h43l11 30h31l10-41-13-17 15-6q22 23 26 47l-17 5-16 28h-56l-4-7Z" fill="#16b979"/>
+<path d="M223 154Q244 125 276 153Z" fill="#b6ed58"/>
+<rect x="88" y="75" width="60" height="54" rx="6" fill="#ffae58"/><path d="M88 89h60M109 110l11-11 10 11" fill="none"/>
+<rect x="143" y="121" width="47" height="13" rx="6" fill="#183932"/>
+<path d="M157 115l37-3q16 0 13 14l-8 22 13 6v6h-32l6-28h-26z" fill="#366bab"/>
+<path d="M169 72q-19 5-20 47l42 1 4-35Z" fill="#0c9064"/>
+<path d="M164 84l25 25 35-7-2-11-28 3-15-19" fill="#b6ed58"/>
+<path d="M175 51l9 24q24 9 21-20z" fill="#ffc58b"/>
+<path d="M161 67q-17-39 19-41 27 0 29 27h-30l-1 14Z" fill="#10b97a"/>
+<path d="M175 53h40M62 136h19M67 119h9" stroke-linecap="round"/>
+</g></svg>
