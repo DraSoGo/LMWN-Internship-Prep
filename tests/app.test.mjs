@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
-const src = ['lessons','bank','visual','player','foundations','explain','trace','teach','thai','app'].map(f=>readFileSync(f+'.js','utf8')).join('\n')
+const entry = new URL('../index.html', import.meta.url)
+const html = readFileSync(entry, 'utf8')
+const sources = Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g), ([, path]) => path)
+const src = sources.map(path => readFileSync(new URL(path, entry), 'utf8')).join('\n')
 const {bank, lessons, mock, mark, question, wrong} = runInNewContext(src+'\nen=true;({bank,lessons,mock,mark,question,wrong})',{
  structuredClone,clearTimeout, setInterval(){},matchMedia:()=>({matches:false}), document:{getElementById:()=>null,documentElement:{classList:{toggle(){},contains(){}}}, querySelector:()=>({})}
 })

@@ -24,4 +24,15 @@ The invitation sets the section counts and 60-minute time limit. The 360 exercis
 
 ## Local development
 
-Run `python3 -m http.server 8000` and open http://localhost:8000. Run checks with `node test.mjs`. No build step. GitHub Pages serves the repository root on main.
+Run `python3 -m http.server 8000` from the repository root and open [localhost:8000](http://localhost:8000). Run tests with `node --test`. GitHub Pages serves `index.html` from the root of `main`.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `index.html` | Page entry point and script load order |
+| `src/` | Navigation, practice sessions, lesson layout and answer explanations |
+| `src/content/` | Question bank, lesson material and Thai translations |
+| `src/visuals/` | Interactive diagrams, animation controls and code walkthroughs |
+| `assets/` | Stylesheet and artwork |
+| `tests/` | App tests that load scripts from the HTML entry point |
