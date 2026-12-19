@@ -3,7 +3,7 @@ const main=document.querySelector('main'), key='prep-route-v1'
 let db={}
 try{db=JSON.parse(localStorage.getItem(key))||{}}catch{}
 db.hist??={};db.done??={};db.runs??=[]
-let en=db.en||false,page=db.run?'play':'home',sec=0,level=-1,only=false,step=0,review=null
+let en=db.en||false,page='home',sec=0,level=-1,only=false,step=0,review=null
 const T=(th,english)=>en?english:th, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{document.querySelector('footer')?.replaceChildren(T('บันทึกในเครื่องไม่ได้','Storage unavailable'))}}
 function btn(label,act,cl=''){return `<button class="${cl}" onclick="${act}">${label}</button>`}
@@ -19,12 +19,40 @@ function pick(pool,n){
  return out.concat(a.filter(v=>!out.includes(v))).slice(0,n)
 }
 function mock(){return counts.flatMap((n,s)=>pick(group(s),n))}
-function start(mode,s=sec,k=-1){
- if(db.run){go('play');return}
- let pool=mode=='role'?pick(bank.slice(roleStart),bank.length-roleStart):mode=='mock'?mock():mode=='retry'?shuffle(wrong()):pick(group(s).filter(v=>(level<0||v.d==level)&&(k<0||k==v.k)),k<0?counts[s]:5)
+function practicePool(section,topic=-1){
+ return group(section).filter(v=>(level<0||v.d===level)&&(topic<0||v.k===topic))
+}
+function setName(mode,ids){
+ if(mode==='mock')return T('สอบจำลอง','Mock exam')
+ if(mode==='role')return T('โจทย์จาก JD','Role-based practice')
+ if(mode==='retry')return T('ฝึกข้อผิด','Retry missed')
+ const first=bank[ids[0]]
+ return ids.every(id=>bank[id].k===first.k)?lessons[first.k][0]:names[first.s]
+}
+function start(mode,section=sec,topic=-1,requestedCount){
+ let pool
+ if(mode==='role')pool=pick(bank.slice(roleStart),bank.length-roleStart)
+ else if(mode==='mock')pool=mock()
+ else if(mode==='retry')pool=shuffle(wrong())
+ else {
+  const available=practicePool(section,topic)
+  const count=requestedCount??(topic<0?counts[section]:available.length)
+  if(!Number.isInteger(count)||count<1)return
+  pool=pick(available,count)
+ }
  if(!pool.length)return
- db.run={mode,ids:pool.map(v=>v.id),orders:pool.map(()=>shuffle([0,1,2,3])),ans:{},at:0,end:mode=='mock'?Date.now()+3600000:0}
- save();go('play')
+ const ids=pool.map(v=>v.id)
+ if(db.run){
+  const current=setName(db.run.mode,db.run.ids)
+  const next=setName(mode,ids)
+  const replace=confirm(T(
+   `เริ่มชุด ${next} ${ids.length} ข้อ และออกจากชุด ${current} ที่ทำค้างไว้ไหม?`,
+   `Start ${next} with ${ids.length} questions and discard the unfinished ${current} set?`
+  ))
+  if(!replace)return
+ }
+ db.run={mode,ids,orders:pool.map(()=>shuffle([0,1,2,3])),ans:{},at:0,end:mode==='mock'?Date.now()+3600000:0}
+ save();go('play',section)
 }
 function move(i){db.run.at=i;save();go('play')}
 function mark(v,a){let h=db.hist[v.id]??={seen:0,hits:0};h.seen++;h.hits+=Number(a===0);h.miss=a!==0}
@@ -37,15 +65,15 @@ function choose(a){
  if(!r.end)mark(bank[r.ids[r.at]],a)
  save();render()
 }
-function finish(){
+function finish(destination='result'){
  const r=db.run;if(!r)return
  if(r.end)r.ids.forEach((id,i)=>mark(bank[id],r.ans[i]))
- review=r;db.runs.unshift(r);db.runs.length=Math.min(12,db.runs.length);delete db.run;save();go('result')
+ review=r;db.runs.unshift(r);db.runs.length=Math.min(12,db.runs.length);delete db.run;save();go(destination)
 }
 function tick(){
  if(!db.run?.end)return
  const t=Math.ceil((db.run.end-Date.now())/1000)
- if(t<=0)return finish()
+ if(t<=0)return finish(page==='home'?'home':'result')
  const el=document.querySelector('#timer')
  if(el)el.textContent=[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
@@ -90,9 +118,29 @@ function home(){
 function rules(){return `<p>${T('อีเมลเชิญยืนยันจำนวนข้อ หมวด และเวลาเท่านั้น เนื้อหาย่อย ระดับ และคะแนนในเว็บเป็นแบบฝึกที่ออกแบบเอง รวมโจทย์แปรค่า ข้อสอบจริงต้องทำภายใน 3 วันนับจากได้รับอีเมล','The invitation specifies timing and section counts. Subtopics, difficulty and scoring here are independent practice choices, including parameterized variants. Complete the real test within three days of receiving the email.')}</p>
 <p>${T('ก่อนสอบจริง ใช้อีเมลที่สมัคร เตรียมกระดาษ ปากกา อินเทอร์เน็ต กล้องและแชร์หน้าจอ ใช้จอเดียว ปิดเว็บนี้ AI และแหล่งข้อมูลอื่น ห้ามเครื่องคิดเลขและ Excel ส่งคำตอบก่อนหมดเวลา','For the actual test use your application email, paper, pen, reliable internet, camera and screen sharing. Use one screen. Close this site, AI and other resources. No calculator or Excel. Submit before time expires.')}</p>
 <a href="https://careers.lmwn.com/junior-2027-summer-internship/1925-junior-2027-software-engineer">LMWN · Software Engineer 2027</a> · <a href="https://medium.com/@weerawong.v/what-its-like-to-interview-and-work-at-line-man-wongnai-60177bbe4755">${T('ประสบการณ์ Backend Intern ปี 2025','2025 backend intern experience')}</a>`}
-function practice(){let a=group(sec).filter(v=>level<0||v.d==level)
-return `<h1>${T('ฝึกทำโจทย์','Practice')}</h1>${tabs()}<article><h3>${names[sec]}</h3><p>${T('โจทย์ภาษาอังกฤษ เลือกแล้วดูเฉลยไทยทันที กด EN เพื่ออ่านเฉลยอังกฤษ','English questions and instant explanations. Switch to TH for Thai explanations.')}</p><div class="row">${[T('ทุกระดับ','All levels'),...difficulty()].map((v,i)=>btn(v,`level=${i-1};render()`,level==i-1?'on':'')).join('')}</div><div class="actions">${a.length?btn(T('สุ่มฝึก ','Practice ')+Math.min(a.length,counts[sec])+T(' ข้อ',' questions'),`start('practice')`,'primary'):T('ไม่มีโจทย์ระดับนี้','No questions at this level')}${goBtn(T('อ่านบทเรียน','Lessons'),'learn')}</div></article>`+
- lessons.map(([name],k)=>{let b=a.filter(v=>v.k==k);return b.length?`<div class="strip spread"><b>${name} · ${b.length}</b>${btn(T('ฝึกหัวข้อนี้','Drill'),`start('practice',sec,${k})`)}</div>`:''}).join('')}
+function practiceControls(section,topic=-1){
+ const available=practicePool(section,topic).length
+ if(!available)return T('ไม่มีโจทย์ระดับนี้','No questions at this level')
+ const defaultCount=topic<0?Math.min(counts[section],available):available
+ const name=topic<0?names[section]:lessons[topic][0]
+ const options=Array.from({length:available},(_,i)=>{
+  const count=i+1
+  const label=count===available?T(`ทั้งหมด (${count} ข้อ)`,`All (${count})`):count
+  return `<option value="${count}" ${count===defaultCount?'selected':''}>${label}</option>`
+ }).join('')
+ return `<form class="practice-controls" onsubmit="event.preventDefault();start('practice',${section},${topic},+this.elements.count.value)">
+ <label>${T('จำนวนข้อ','Questions')} <select name="count" aria-label="${T('จำนวนข้อ','Question count')} · ${name}">${options}</select></label>
+ <button type="submit" class="${topic<0?'primary':''}">${topic<0?T('สุ่มฝึกทั้งหมวด','Start section practice'):T('ฝึกหัวข้อนี้','Start topic practice')}</button></form>`
+}
+function practice(){
+ const available=practicePool(sec)
+ const topics=[...new Set(available.map(v=>v.k))].sort((a,b)=>a-b)
+ return `<h1>${T('ฝึกทำโจทย์','Practice')}</h1>${tabs()}
+ <article><h3>${names[sec]}</h3><p>${T('โจทย์ภาษาอังกฤษ เลือกแล้วดูเฉลยไทยทันที กด EN เพื่ออ่านเฉลยอังกฤษ','English questions and instant explanations. Switch to TH for Thai explanations.')}</p>
+ <div class="row">${[T('ทุกระดับ','All levels'),...difficulty()].map((label,i)=>btn(label,`level=${i-1};render()`,level===i-1?'on':'')).join('')}</div>
+ <div class="actions">${practiceControls(sec)}${goBtn(T('อ่านบทเรียน','Lessons'),'learn')}</div></article>`+
+ topics.map(topic=>`<div class="strip spread"><b>${lessons[topic][0]} · ${available.filter(v=>v.k===topic).length}</b>${practiceControls(sec,topic)}</div>`).join('')
+}
 function flow(k){return '<div class="flow">'+lessons[k][3].split(' → ').map(v=>'<span class="step">'+esc(v)+'</span>').join(' → ')+'</div>'}
 const chosen={},checks={}
 function openTopic(k){
@@ -130,7 +178,7 @@ ${show&&!v.code?tracePanel(v,r.orders[i]):''}${show?detailed(v,r.orders[i],ans):
 }
 function play(){
  const r=db.run,i=r.at,n=r.ids.length,answered=Object.keys(r.ans).length
- return `<div class="narrow"><div class="spread"><b>${r.end?T('สอบจำลอง','Mock exam'):T('ฝึกทำโจทย์','Practice')} · ${answered}/${n}</b><span id="timer"></span>${btn(T('ออกจากชุดนี้','Exit set'),"if(confirm(T('ลบชุดที่กำลังทำอยู่?','Discard current set?'))){delete db.run;save();go('home')}",'link')}</div>
+ return `<div class="narrow"><div class="spread"><b>${setName(r.mode,r.ids)} · ${answered}/${n}</b><span id="timer"></span>${btn(T('ออกจากชุดนี้','Exit set'),"if(confirm(T('ลบชุดที่กำลังทำอยู่?','Discard current set?'))){delete db.run;save();go('home')}",'link')}</div>
  <progress max="${n}" value="${answered}"></progress>${question(r,i,!r.end&&i in r.ans)}
  <div class="actions">${i?btn(T('ย้อนกลับ','Previous'),`move(${i-1})`):''}${i<n-1?btn(T('ถัดไป','Next'),`move(${i+1})`,'primary'):''}
  ${btn(T('ส่งคำตอบ','Submit'),`if(confirm(T('ส่งคำตอบ · เว้นไว้ ${n-answered} ข้อ','Submit · ${n-answered} unanswered?')))finish()`,i==n-1?'primary':'')}</div>

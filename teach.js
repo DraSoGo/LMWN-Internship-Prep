@@ -464,7 +464,7 @@ function teach(k,sequence){
  <p>${T(...scenes[k][6])}</p>${visual(k)}
  <section class="reading"><h2>${T(...c[0])}</h2>${steps}<div class="strip">${T(...c[4])}</div></section>
  <section class="reading"><h2>${T('ลองตอบด้วยตัวเอง','Your turn')}</h2><small>${T('ไม่คิดคะแนน','Ungraded')}</small><div id="quick">${quick(k)}</div></section>
- <div class="lessonfoot">${btn(T('ฝึกเพิ่ม','More practice'),"start('practice',sec,"+k+")")}${next!==undefined?btn(lessons[next][0]+' →','openTopic('+next+')','primary'):goBtn(T('กลับหน้าหลัก','Home'),'home','primary')}</div></article>`
+ <div class="lessonfoot">${practiceControls(sec,k)}${next!==undefined?btn(lessons[next][0]+' →','openTopic('+next+')','primary'):goBtn(T('กลับหน้าหลัก','Home'),'home','primary')}</div></article>`
 }
 function reviewSkill(id){
  const v=bank[id],skill=bySkill.get(family(v))

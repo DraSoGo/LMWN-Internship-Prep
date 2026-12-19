@@ -300,3 +300,7 @@ header .wrap{padding:10px 0;gap:8px}
 .pageCells .filled{background:var(--g)}
 .book #quick article{padding:12px 0;border:0}
 .book .worked{margin:18px 0}
+.practice-controls,.practice-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.practice-controls label{color:var(--mut);font-size:14px}
+.practice-controls select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit}
+.book .lessonfoot{flex-wrap:wrap;gap:12px}
