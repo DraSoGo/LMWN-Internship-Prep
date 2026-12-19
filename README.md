@@ -7,13 +7,13 @@ Independent Thai and English study aid for the LINE MAN Wongnai CEDT Software En
 | Section | Mock | Practice bank |
 | --- | ---: | ---: |
 | Logic & Aptitude | 6 | 60 |
-| Fundamentals | 10 | 120 |
-| Code Reasoning | 8 | 80 |
-| Product Judgement | 8 | 80 |
+| Fundamentals | 10 | 128 |
+| Code Reasoning | 8 | 84 |
+| Product Judgement | 8 | 88 |
 
-The invitation sets the section counts and 60-minute time limit. The 340 exercises include parameterized variants. The subtopics and one-point scoring are practice choices. No official pass mark is implied.
+The invitation sets the section counts and 60-minute time limit. The 360 exercises include parameterized variants. The subtopics and one-point scoring are practice choices. No official pass mark is implied.
 
-- English questions with Thai or English explanations, 32 short lessons and four interactive examples
+- English questions with Thai or English explanations, 36 lessons with interactive examples
 - Mixed Python, JavaScript, C++ and pseudocode traces
 - Three-day checklist, timed practice exams, saved answers, topic accuracy and retry queue
 - Local browser storage only for study history. No login, camera or screen sharing. Fonts served by Google Fonts.

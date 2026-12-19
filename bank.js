@@ -189,3 +189,49 @@ Which principle hides mutable fields behind controlled methods?|Encapsulation|In
 Which test isolates a pure discount function without a network or database?|Unit test|End-to-end test|Load test|Integration test|One independent behavior is under test.|ทดสอบฟังก์ชันเดียวโดยตัดส่วนภายนอกออก
 Which test catches an API contract mismatch with a real database adapter?|Integration test|Isolated UI test|Snapshot of CSS|Static formatting|Exercise the boundary between components together.|ให้ชิ้นส่วนทำงานร่วมกันจริงเพื่อตรวจรอยต่อ`
 concepts.split('\n').forEach((r,i)=>{let [q,...a]=r.split('|');add(1,6+Math.floor(i/2),i%3,q,a.slice(0,4),a.slice(4).join('|'))})
+// Append only. Stored runs refer to the original numeric question IDs.
+const roleStart=bank.length
+const roleItems=`32|Order creation must be durable, but receipts may arrive later. Which design reduces checkout waiting?|Commit order and outbox together|Send the receipt before each commit|Keep orders only in server memory|Wait for every notification retry|The durable event lets delivery run later without losing the order.|บันทึกงานที่ต้องส่งไว้พร้อมออเดอร์ จึงตอบได้ก่อนส่งใบเสร็จโดยไม่ทำงานหาย
+32|A queue starts empty. Each second 150 jobs arrive and 120 finish for 20 seconds. Backlog?|600|2400|3000|30|Thirty extra jobs per second accumulate for twenty seconds.|ค้างวินาทีละ 30 งาน คูณ 20 วินาทีได้ 600
+32|A worker may receive a payout event twice. Which mechanism prevents a second payout even across restarts?|Durable unique operation key at payout|Unique retry timestamp per attempt|Extra queue workers in each region|Longer timeout for the same event|The payout system must recognize the same operation across attempts.|เก็บรหัสงานเดิมที่ปลายทางแบบถาวรและตรวจซ้ำพร้อมทำรายการ แม้เริ่มระบบใหม่ก็ยังรู้ว่าเคยจ่าย
+32|Any API replica should handle the next request. Where should shared session state live?|Shared session store|One process heap|One replica disk|Request debug logs|A different replica can retrieve the same session from shared storage.|ถ้าคำขอถัดไปไปอีกเครื่อง ต้องอ่านสถานะผู้ใช้จากแหล่งร่วมได้
+33|With a 99.95% success SLO over 20,000 eligible requests, how many failures fit the budget?|10|5|20|100|The allowed fraction is 0.05%, or 0.0005 times 20,000.|ส่วนที่ยอมให้พลาดคือ 0.05% คูณ 20,000 ได้ 10 ครั้ง
+33|A deployment changes an API and its database column. Old and new versions will overlap. Safest first migration?|Add a compatible optional column|Drop the old field before rollout|Rename the live field immediately|Require new values on every write|Compatibility keeps old instances working during rollout and rollback.|เพิ่มช่องที่รุ่นเก่าไม่ต้องกรอกก่อนเพื่อให้ระบบสองรุ่นทำงานร่วมกันได้
+33|Which check demonstrates a database backup can actually recover the service?|Restore and verify in isolation|Count daily snapshots in storage|Inspect the backup job schedule|Check the newest file timestamp|A restore drill verifies the data can be reconstructed and used.|กู้ในระบบแยกแล้วตรวจข้อมูลจริง จึงรู้ว่าใช้สำรองได้เมื่อจำเป็น
+33|Which CI step directly catches a broken contract between checkout and its payment adapter?|Run an integration test|Check formatting rules|Bundle frontend assets|Tag the release image|Test both sides of the interface together before merging.|ให้สองส่วนส่งข้อมูลหากันในชุดทดสอบเพื่อตรวจข้อตกลงของ API ก่อนรวมโค้ด
+34|Restaurants report confusing order alerts. Before committing to a redesign, what best identifies the obstacle?|Observe merchants handling real alerts|Count all installs across the region|Compare competing app color palettes|Ask engineers to rank font choices|Observe the blocked task to distinguish missed sounds from unclear actions.|ดูร้านทำงานจริงเพื่อแยกว่าไม่ได้ยินเสียงหรือไม่เข้าใจว่าต้องกดอะไร
+34|A pause button cuts cancellations by 60% but completed orders per shop halve. What should the team check first?|Time shops spend unavailable|Average menu image size|Merchant sign-up location|Notification icon color|Fewer accepted orders can reduce cancellations while harming the business.|ถ้าร้านปิดรับนานขึ้น ยอดยกเลิกและยอดขายอาจลดพร้อมกัน
+34|Which measure best tests whether a self-service deployment tool saves engineering time?|Median time from request to deployment|Total number of tool page visits|Number of teams invited to training|Count of dashboard labels displayed|Measure the duration of the task the tool should shorten.|วัดเวลาทำงานตั้งแต่ต้นจนจบโดยตรง แล้วเฝ้าดูความล้มเหลวหลังปล่อยด้วย
+34|After recovery, which action best supports a blameless incident review?|Document contributing gaps and assign fixes|Identify the last person who edited code|Close the issue once alerts turn green|Collect a list of individual mistakes|Focus on system conditions and follow-up responsibility.|เรียงเหตุการณ์ หาช่องโหว่ของกระบวนการและกำหนดคนรับผิดชอบแก้ไข
+35|After an app release, reported ride distances jump roughly 1,000 times. First check?|Distance units at ingestion|Number of training epochs|Model parameter count|Daily marketing traffic|A factor of a thousand suggests metres may be interpreted as kilometres.|การเปลี่ยนพันเท่าชี้ไปที่เมตรกับกิโลเมตร ตรวจหน่วยก่อนฝึกใหม่
+35|Which field leaks future information into a model predicting ETA at checkout?|Actual handoff time|Current order size|Shop location|Current rain level|Handoff occurs after prediction and is unavailable at checkout.|เวลาส่งมอบจริงเกิดหลังสั่งซื้อ จึงเป็นข้อมูลอนาคตที่ตอนใช้งานยังไม่รู้
+35|ETA errors are −6, +4 and +2 minutes. Mean absolute error in minutes?|4|0|6|12|Average the magnitudes, (6 + 4 + 2) / 3.|เอาขนาดของความผิดพลาดมาบวกกันได้ 12 แล้วหาร 3 ได้ 4 นาที
+35|Long-distance orders are now more common. Accuracy has not yet been measured. What follows?|The input distribution shifted|The model has become less accurate|The label quality has improved|The latest model should be reverted|The observed shift concerns inputs. Accuracy requires outcome data.|เห็นการเปลี่ยนสัดส่วนข้อมูลเข้า ต้องรู้ผลจริงก่อนจึงวัดความแม่นยำได้`
+roleItems.split('\n').forEach((line,i)=>{
+ const [k,q,a,b,c,d,en,th]=line.split('|')
+ add(+k<34?1:3,+k,[0,1,2,1][i%4],q,[a,b,c,d],en+'|'+th)
+})
+add(2,23,1,'How many distinct orders are charged?',['3','4','5','2'],'IDs 9, 3 and 8 are new. The repeats contribute nothing.|เก็บรหัส 9, 3 และ 8 แต่ละครั้งที่เจอซ้ำจะข้ามการตัดเงิน',`seen = set()
+charges = 0
+for order in [9, 3, 9, 8, 3]:
+    if order in seen:
+        continue
+    seen.add(order)
+    charges += 1
+print(charges)`,'Python')
+add(2,21,1,'How many requests are attempted before stopping?',['3','2','4','1'],'The successful request counts because attempts increments before the break.|เพิ่มตัวนับก่อนเช็กผลสำเร็จ จึงนับครั้งที่สามที่ได้ 200 ด้วย',`attempts = 0
+for status in [503, 503, 200, 200]:
+    attempts += 1
+    if status == 200:
+        break
+print(attempts)`,'Python')
+add(2,20,1,'What is the sum of counts retained by this filter?',['7','10','3','8'],'Only the two successful responses pass. Add 2 and 5.|กรองเฉพาะสถานะ 200 เหลือจำนวน 2 กับ 5 รวมเป็น 7',`const batches = [[200,2],[500,3],[200,5]];
+console.log(batches
+  .filter(([status]) => status === 200)
+  .reduce((sum, [,n]) => sum + n, 0));`,'JavaScript')
+add(2,16,2,'What is the total delay before the final retry, in seconds?',['11','15','7','12'],'Waits are 1, 2, 4 and 4 because the delay is capped.|รอ 1, 2, 4 แล้วคงที่ 4 เพราะตั้งเพดานไว้ รวม 11 วินาที',`delay = 1
+total = 0
+repeat 4 times:
+    total = total + delay
+    delay = min(delay * 2, 4)
+print total`,'Pseudocode')

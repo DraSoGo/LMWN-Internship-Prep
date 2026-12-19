@@ -8,7 +8,7 @@ const T=(th,english)=>en?english:th, esc=s=>String(s).replaceAll('&','&amp;').re
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{document.querySelector('footer')?.replaceChildren(T('บันทึกในเครื่องไม่ได้','Storage unavailable'))}}
 function btn(label,act,cl=''){return `<button class="${cl}" onclick="${act}">${label}</button>`}
 const goBtn=(label,p,cl='')=>btn(label,`go('${p}')`,cl)
-function go(p,s=sec){page=p;sec=s;step=0;level=-1;only=false;render();scrollTo(0,0)}
+function go(p,s=sec){page=p;if(p==='result')selectedReview=0;sec=s;step=0;level=-1;only=false;render();scrollTo(0,0)}
 const shuffle=a=>{let b=a.slice();for(let j=b.length-1;j>0;j--){let i=Math.floor(Math.random()*(j+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 const group=s=>bank.filter(v=>v.s==s),wrong=()=>bank.filter(v=>db.hist[v.id]?.miss)
 const difficulty=()=>[T('พื้นฐาน','Basic'),T('ประยุกต์','Applied'),T('ท้าทาย','Challenge')]
@@ -21,7 +21,7 @@ function pick(pool,n){
 function mock(){return counts.flatMap((n,s)=>pick(group(s),n))}
 function start(mode,s=sec,k=-1){
  if(db.run){go('play');return}
- let pool=mode=='mock'?mock():mode=='retry'?shuffle(wrong()):pick(group(s).filter(v=>(level<0||v.d==level)&&(k<0||k==v.k)),k<0?counts[s]:5)
+ let pool=mode=='role'?pick(bank.slice(roleStart),bank.length-roleStart):mode=='mock'?mock():mode=='retry'?shuffle(wrong()):pick(group(s).filter(v=>(level<0||v.d==level)&&(k<0||k==v.k)),k<0?counts[s]:5)
  if(!pool.length)return
  db.run={mode,ids:pool.map(v=>v.id),orders:pool.map(()=>shuffle([0,1,2,3])),ans:{},at:0,end:mode=='mock'?Date.now()+3600000:0}
  save();go('play')
@@ -51,15 +51,41 @@ function tick(){
 }
 setInterval(tick,500)
 const tabs=()=>'<div class="row">'+names.map((name,s)=>btn(name,`go('${page}',${s})`,sec==s?'on':'')).join('')+'</div>'
+const glyphs={
+ home:'M3 10 12 3l9 7v10H3Z M9 20v-7h6v7',
+ learn:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ practice:'M4 16 17 3l4 4L8 20l-5 1z M14 6l4 4',
+ mock:'M9 2h6m-3 0v3m6 2 2-2M12 9v5l3 1M21 14a9 8 0 1 1-18 0 9 8 0 1 1 18 0',
+ stats:'M4 19V9m8 10V4m8 15v-7',
+ plan:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15l3 3 5-5',
+ arrow:'M4 12h16m-6-6 6 6-6 6',
+ logic:'M3 3h7v7H3zm11 11h7v7h-7zm-11 0h7v7H3zm14-12 5 5-5 5-5-5z',
+ core:'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+ product:'M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a10 10 0 0 0-8-8z',
+ moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+}
+function ico(k){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" class="glyph"><path d="${glyphs[k]}"/></svg>`}
 function cards(p){
  return '<div class="grid">'+names.map((name,s)=>{
- let a=group(s),done=a.filter(v=>db.hist[v.id]).length
- return btn(`<div class="spread"><span class="icon c${s}">${esc(icons[s])}</span><small>${counts[s]} ${T('ข้อ / ชุด','per mock')}</small></div><h3>${name}</h3><small>${[T('ลำดับ อัตราส่วน และตรรกะ','Patterns, rates and deductions'),'SQL, OS, Network, OOP','C++, Python, JS, Pseudocode','Metrics, A/B tests, UX'][s]}</small><progress value="${done}" max="${a.length}"></progress><div class="spread"><small>${done} / ${a.length} ${T('ข้อ','tried')}</small> ↗</div>`,`go('${p}',${s})`,'card')
+ const a=group(s),done=a.filter(v=>db.hist[v.id]).length
+ return btn(`<div class="spread"><span class="icon c${s}">${ico(['logic','core','code','product'][s])}</span>${ico('arrow')}</div><h3>${name}</h3><small>${['Patterns, probability, logic','SQL, OS, networks, OOP','Loops, recursion, output','Metrics, UX, experiments'][s]}</small><progress value="${done}" max="${a.length}"></progress><div class="spread"><small>${done} / ${a.length} ${T('ข้อ','tried')}</small><small>${counts[s]} ${T('ข้อสอบ','in mock')}</small></div>`,`go('${p}',${s})`,'card')
  }).join('')+'</div>'
 }
-function home(){return `<section class="hero"><div><div class="label">LINE MAN Wongnai · CEDT 2027</div><h1>Software Engineer<br>Internship Prep</h1><p>${T('32 ข้อ · 4 หมวด · 60 นาที','32 questions · 4 sections · 60 min')}</p><div class="actions">${goBtn(T('เริ่มสอบจำลอง','Take a mock'),'mock','primary')}${goBtn(T('แผนอ่าน 3 วัน','3-day plan'),'plan')}</div></div><div class="map"></div></section>
- <div class="spread"><h2>${T('ฝึกแยกหมวด','Practice by section')}</h2><small>${bank.length} ${T('ข้อในคลัง','questions')}</small></div>${cards('practice')}
- <div class="strip spread"><div><b>${T('ทบทวนข้อที่พลาด','Review mistakes')} · ${wrong().length}</b><p class="mut">${T('ทำถูกแล้วข้อนั้นจะออกจากรายการ','Answer correctly to clear each item.')}</p></div>${wrong().length?btn(T('ลองอีกครั้ง','Retry'),"start('retry')"):goBtn(T('ดูผลการฝึก','View stats'),'stats')}</div>
+function home(){
+ const tried=bank.filter(v=>db.hist[v.id]).length,runs=db.runs.filter(r=>r.end),pct=Math.round(100*tried/bank.length)
+ const correct=Object.values(db.hist).reduce((a,x)=>a+x.hits,0),attempts=Object.values(db.hist).reduce((a,x)=>a+x.seen,0)
+ return `<section class="billboard">
+ <div class="intro">${db.run?.end?'<span id="timer"></span>':''}<span class="cohort">LINE MAN Wongnai · CEDT 2027</span>
+ <h1>Software Engineer<br>Internship Prep</h1>
+ <div class="facts">${ico('practice')} 32 ${T('ข้อ','questions')}<i></i>${ico('core')} 4 ${T('หมวด','sections')}<i></i>${ico('mock')} 60 ${T('นาที','min')}</div>
+ <div class="actions">${db.run?goBtn(T('ทำชุดเดิมต่อ','Resume')+ico('arrow'),'play','start'):goBtn(T('เริ่มสอบจำลอง','Take a mock')+ico('arrow'),'mock','start')}${goBtn(ico('plan')+T('แผนอ่าน 3 วัน','3-day plan'),'plan','outline')}</div></div></section>
+ <div class="dashline"><div class="meter" style="--pct:${pct}%"><b>${pct}%</b></div><div class="tried"><small>${T('ความคืบหน้า','Progress')}</small><b>${tried} / ${bank.length} ${T('ข้อ','tried')}</b></div><div><small>${T('ความแม่นยำ','Accuracy')}</small><b>${attempts?Math.round(correct*100/attempts)+'%':'—'}</b></div><div><small>${T('สอบจำลองล่าสุด','Latest mock')}</small><b>${runs.length?total(runs[0])+' / 32':'—'}</b></div><div><small>${T('ข้อที่ต้องทวน','To review')}</small><b>${wrong().length}</b></div>${wrong().length?btn(T('ฝึกข้อผิด','Retry')+ico('arrow'),"start('retry')"):goBtn(T('ดูสถิติ','Stats')+ico('arrow'),'stats')}</div>
+ <div class="spread heading"><h2>${T('ฝึกแยกหมวด','Practice by section')}</h2>${goBtn(ico('learn')+T('บทเรียนทั้งหมด','All lessons')+' ('+lessons.length+')','learn','link')}</div>${cards('practice')}
+ <article class="workshop"><div class="spread"><div><small>Product Builder</small><h2>${T('จากออเดอร์แรกถึงระบบจริง','From checkout to production')}</h2></div>${btn(T('ฝึก 20 ข้อจาก JD','20 role-based questions')+ico('arrow'),"start('role')",'primary')}</div>
+ <p class="mut">${T('โจทย์เสริมจากหน้าที่ในประกาศรับสมัคร หัวข้อสอบจริงยังไม่ยืนยัน','Practice based on role responsibilities. Test topics remain unconfirmed.')}</p>
+ <div class="row">${lessons.slice(32).map(([title],i)=>btn(title,'openTopic('+(32+i)+')')).join('')}</div></article>
  <details><summary>${T('ที่มาของแนวฝึกและกติกา','Practice scope and rules')}</summary>${rules()}</details>`}
 function rules(){return `<p>${T('อีเมลเชิญยืนยันจำนวนข้อ หมวด และเวลาเท่านั้น เนื้อหาย่อย ระดับ และคะแนนในเว็บเป็นแบบฝึกที่ออกแบบเอง รวมโจทย์แปรค่า ข้อสอบจริงต้องทำภายใน 3 วันนับจากได้รับอีเมล','The invitation specifies timing and section counts. Subtopics, difficulty and scoring here are independent practice choices, including parameterized variants. Complete the real test within three days of receiving the email.')}</p>
 <p>${T('ก่อนสอบจริง ใช้อีเมลที่สมัคร เตรียมกระดาษ ปากกา อินเทอร์เน็ต กล้องและแชร์หน้าจอ ใช้จอเดียว ปิดเว็บนี้ AI และแหล่งข้อมูลอื่น ห้ามเครื่องคิดเลขและ Excel ส่งคำตอบก่อนหมดเวลา','For the actual test use your application email, paper, pen, reliable internet, camera and screen sharing. Use one screen. Close this site, AI and other resources. No calculator or Excel. Submit before time expires.')}</p>
@@ -68,21 +94,39 @@ function practice(){let a=group(sec).filter(v=>level<0||v.d==level)
 return `<h1>${T('ฝึกทำโจทย์','Practice')}</h1>${tabs()}<article><h3>${names[sec]}</h3><p>${T('โจทย์ภาษาอังกฤษ เลือกแล้วดูเฉลยไทยทันที กด EN เพื่ออ่านเฉลยอังกฤษ','English questions and instant explanations. Switch to TH for Thai explanations.')}</p><div class="row">${[T('ทุกระดับ','All levels'),...difficulty()].map((v,i)=>btn(v,`level=${i-1};render()`,level==i-1?'on':'')).join('')}</div><div class="actions">${a.length?btn(T('สุ่มฝึก ','Practice ')+Math.min(a.length,counts[sec])+T(' ข้อ',' questions'),`start('practice')`,'primary'):T('ไม่มีโจทย์ระดับนี้','No questions at this level')}${goBtn(T('อ่านบทเรียน','Lessons'),'learn')}</div></article>`+
  lessons.map(([name],k)=>{let b=a.filter(v=>v.k==k);return b.length?`<div class="strip spread"><b>${name} · ${b.length}</b>${btn(T('ฝึกหัวข้อนี้','Drill'),`start('practice',sec,${k})`)}</div>`:''}).join('')}
 function flow(k){return '<div class="flow">'+lessons[k][3].split(' → ').map(v=>'<span class="step">'+esc(v)+'</span>').join(' → ')+'</div>'}
-function learn(){return `<h1>${T('บทเรียน','Learn')}</h1>${tabs()}<article><div class="spread"><h3>${T('ลองทีละขั้น','Step through')} · ${['Percent','LRU cache','Python','Funnel'][sec]}</h3>${btn('↻', 'step=0;render()')}</div>${lab()}</article>`+lessons.map(([name,eng,th],k)=>bank.find(v=>v.k==k).s==sec?`<article id="topic${k}"><h3>${name}</h3><p>${T(th,eng)}</p>${flow(k)}${btn(T('ลองทำโจทย์','Try questions'),`start('practice',sec,${k})`)}</article>`:'').join('')}
-function lab(){
-const data=[
- [['THB 100','+20%','−20%','THB 96'],['100','100 × 1.2 = 120','120 × 0.8 = 96','96 − 100 = −4%']],
- [['A','B','A','C'],['[ A ]','[ A, B ]','[ B, A ]','[ A, C ]']],
- [['s = 0','i = 1','i = 2','i = 3'],['s = 0','0 + 1 = 1','1 + 2 = 3','3 + 3 = 6']],
- [['Views','Cart','Paid','Overall'],['200','80 / 200 = 40%','40 / 80 = 50%','40 / 200 = 20%']]
-][sec]
-return `<p>${[T('เพิ่มแล้วลด 20% จะกลับมาเท่าเดิมไหม','Does +20% then −20% cancel out?'),T('เก็บได้ 2 ตัว ล่าสุดอยู่ขวา ดูว่าใครถูกแทนที่','Capacity 2. Most recent on the right. Who gets evicted?'),'for i in range(1, 4) → s += i',T('ลองเปลี่ยนตัวหารตามขั้นที่ถาม','Watch how the denominator changes.')][sec]}</p><div class="row">${data[0].map((v,i)=>btn((i+1)+'. '+v,`step=${i};render()`,step==i?'on':'')).join('')}</div><pre>${data[1][step]}</pre>${btn(T('ขั้นต่อไป','Next step'),'step=(step+1)%4;render()')}` }
-function mockPage(){return `<div class="narrow"><h1>${T('สอบจำลอง','Mock exam')}</h1><article>${names.map((v,i)=>`<div class="spread"><b>${v}</b><span>${counts[i]} ${T('ข้อ','questions')}</span></div><progress max="32" value="${counts[i]}"></progress>`).join('')}<h3>32 MCQ · 60 min</h3><p>${T('ทำรวดเดียว เวลาเดินต่อเมื่อปิดหน้าและตรวจอัตโนมัติเมื่อหมดเวลา กดตัวเลือกซ้ำเพื่อล้างคำตอบ เฉลยหลังส่งเท่านั้น แบบฝึกคิดถูกข้อละ 1 ผิดหรือเว้นได้ 0 ไม่มีเกณฑ์ผ่านอย่างเป็นทางการในอีเมล','One sitting. Time continues when closed and the mock auto-grades at expiry. Click again to deselect. Explanations after submission. Practice scoring gives 1 per correct answer and 0 otherwise. No official cutoff was provided.')}</p>${btn(T('เริ่มจับเวลา 60 นาที','Start 60-minute timer'),"start('mock')",'primary')}</article><details><summary>${T('เตรียมตัวสอบจริง','Real assessment checklist')}</summary>${rules()}</details></div>`}
+const chosen={},checks={}
+function openTopic(k){
+ const s=bank.find(v=>v.k===k).s
+ chosen[s]=k;go('learn',s)
+}
+function checkAnswer(k,j){
+ const r=checks[k];r.ans[0]=j
+ document.querySelector('#quick').innerHTML=quick(k)
+}
+function quick(k){
+ if(!checks[k]){
+ const v=shuffle(bank.filter(v=>v.k===k))[0]
+ checks[k]={ids:[v.id],orders:[shuffle([0,1,2,3])],ans:{}}
+ }
+ const r=checks[k]
+ return question(r,0,0 in r.ans).replaceAll('onclick="choose(','onclick="checkAnswer('+k+',').replace(/<button class="link"[^]*?<\/button>/,'')+(0 in r.ans?btn(T('สุ่มอีกข้อ','Try another'),`stopTrace();delete checks[${k}];document.querySelector('#quick').innerHTML=quick(${k})`):'')
+}
+function learn(){
+ const keys=[...new Set(group(sec).map(v=>v.k))].sort((a,b)=>a-b)
+ const sequence=names.flatMap((_,s)=>[...new Set(group(s).map(v=>v.k))].sort((a,b)=>a-b))
+ const k=chosen[sec]??keys[0],i=keys.indexOf(k),c=casesByTopic[k],l=lessons[k]
+
+ return `<h1>${T('บทเรียน','Learn')}</h1>${tabs()}
+ <div class="reader"><div class="contents"><select aria-label="Topic" onchange="openTopic(+this.value)">${keys.map((j,n)=>`<option value="${j}" ${j===k?'selected':''}>${n+1}. ${lessons[j][0]}</option>`).join('')}</select>
+ ${keys.map((j,n)=>btn((n+1)+'. '+lessons[j][0],`openTopic(${j})`,j==k?'on':'')).join('')}</div>
+ <div class="chapter">${teach(k,sequence)}</div></div>`
+}
+function funnel(n){return `<p>Cart → Paid · ${n}/80 = ${n*1.25}%</p><progress value="${n}" max="80"></progress><p>Views → Paid · ${n}/200 = ${n/2}%</p><progress value="${n}" max="200"></progress>`}
 function question(r,i,show){
 const v=bank[r.ids[i]],ans=r.ans[i],L=lessons[v.k]
-return `<article><div class="spread label"><span>${i+1} / ${r.ids.length} · ${names[v.s]}</span>${v.lang||''}</div><h3 class="q">${esc(v.q)}</h3>${v.code?'<pre>'+esc(v.code)+'</pre>':''}
+return `<article><div class="spread label"><span>${i+1} / ${r.ids.length} · ${names[v.s]}</span>${v.lang||''}</div><h3 class="q">${esc(v.q)}</h3>${show?translation(v):''}${show&&v.code?tracePanel(v,r.orders[i]):v.code?'<pre>'+esc(v.code)+'</pre>':''}
 ${r.orders[i].map((j,t)=>`<button class="option ${show&&j==0?'ok':j==ans?show?'bad':'on':''}" ${show?'disabled':'onclick="choose('+j+')"'}><b>${'ABCD'[t]}</b> ${esc(v.a[j])} ${show&&j==0?'✓':show&&j==ans?'✕':''}</button>`).join('')}
-${show?`<div class="strip"><h3>${ans===0?T('ถูกต้อง','Correct'):ans==null?T('เว้นว่าง','Skipped'):T('ยังไม่ถูก','Incorrect')} · ${esc(v.a[0])}</h3><p>${esc(v.w.split('|')[en?0:1])}</p><b>${L[0]}</b><p>${T(L[2],L[1])}</p>${flow(v.k)}${btn(T('อ่านบทเรียนนี้','View lesson'),`go('learn',${v.s});document.getElementById('topic${v.k}').scrollIntoView()`,'link')}</div>`:''}</article>`
+${show&&!v.code?tracePanel(v,r.orders[i]):''}${show?detailed(v,r.orders[i],ans):''}</article>`
 }
 function play(){
  const r=db.run,i=r.at,n=r.ids.length,answered=Object.keys(r.ans).length
@@ -90,16 +134,31 @@ function play(){
  <progress max="${n}" value="${answered}"></progress>${question(r,i,!r.end&&i in r.ans)}
  <div class="actions">${i?btn(T('ย้อนกลับ','Previous'),`move(${i-1})`):''}${i<n-1?btn(T('ถัดไป','Next'),`move(${i+1})`,'primary'):''}
  ${btn(T('ส่งคำตอบ','Submit'),`if(confirm(T('ส่งคำตอบ · เว้นไว้ ${n-answered} ข้อ','Submit · ${n-answered} unanswered?')))finish()`,i==n-1?'primary':'')}</div>
- <div class="jump">${r.ids.map((_,j)=>btn((i==j?'• ':'')+(j+1),`move(${j})`,j in r.ans?'on':'')).join('')}</div></div>`
+ <div class="jump">${r.ids.map((_,j)=>btn((i==j?'• ':'')+(j+1),`move(${j})`,(j in r.ans?'on':'')+(j===i?' current':''))).join('')}</div></div>`
 }
 const total=r=>Object.values(r.ans).filter(v=>v===0).length
+let selectedReview=0
+function reviewItem(i){
+ selectedReview=i;stopTrace()
+ const host=document.querySelector('#reviewPane')
+ host.innerHTML=reviewPane(review)
+ host.scrollIntoView({block:'start'})
+}
+function reviewPane(r){
+ const rows=r.ids.map((_,i)=>i).filter(i=>!only||r.ans[i]!==0)
+ if(!rows.length)return '<article>'+T('ถูกครบทุกข้อ','All correct!')+'</article>'
+ if(!rows.includes(selectedReview))selectedReview=rows[0]
+ const pos=rows.indexOf(selectedReview)
+ const nav='<div class="spread">'+(pos?btn('← '+T('ก่อนหน้า','Previous'),'reviewItem('+rows[pos-1]+')'):'<span></span>')+'<b>'+(pos+1)+' / '+rows.length+'</b>'+(pos+1<rows.length?btn(T('ถัดไป','Next')+' →','reviewItem('+rows[pos+1]+')','primary'):'<span></span>')+'</div>'
+ return '<div class="jump">'+rows.map(i=>btn(i+1+(r.ans[i]===0?' ✓':r.ans[i]==null?' –':' ✕'),'reviewItem('+i+')',(r.ans[i]===0?'ok':r.ans[i]==null?'':'bad')+(i===selectedReview?' current':''))).join('')+'</div>'+nav+question(r,selectedReview,true)+'<br>'+nav
+}
 function result(){
  const r=review
  return `<div class="narrow"><div class="spread"><h1>${T('ผลการฝึก','Results')}</h1><div class="score">${total(r)} / ${r.ids.length}</div></div>${names.map((v,s)=>{
  const a=r.ids.map((id,i)=>bank[id].s===s?Number(r.ans[i]===0):-1).filter(j=>j>=0)
  return a.length?`<div class="spread"><b>${v}</b><span>${a.filter(Boolean).length} / ${a.length}</span></div><progress value="${a.filter(Boolean).length}" max="${a.length}"></progress>`:''}).join('')}
  <div class="actions">${btn(T('เฉพาะข้อผิดและเว้น','Missed only'),'only=!only;render()',only?'on':'')}${goBtn(T('ดูจุดอ่อน','Weak areas'),'stats')}${goBtn(T('กลับหน้าหลัก','Home'),'home')}</div>
- ${r.ids.map((_,i)=>only&&r.ans[i]===0?'':question(r,i,true)).join('')||T('ถูกครบทุกข้อ','All correct!')}</div>`
+ <div id="reviewPane">${reviewPane(r)}</div></div>`
 }
 function stats(){
  const a=lessons.map(([name],k)=>{let b=bank.filter(v=>v.k==k),h=b.map(v=>db.hist[v.id]).filter(Boolean);return {name,k,s:b[0].s,n:h.reduce((t,v)=>t+v.seen,0),c:h.reduce((t,v)=>t+v.hits,0)}}).filter(x=>x.n).sort((a,b)=>a.c/a.n-b.c/b.n)
@@ -113,12 +172,16 @@ function plan(){
  return `<div class="narrow"><h1>${T('แผนอ่าน 3 วัน','3-day plan')}</h1>${days.map(([title,...list],i)=>`<article><h3>${T('วันที่ ','Day ')}${i+1} · ${title}</h3>${list.map((v,j)=>`<label><input type="checkbox" ${db.done[i*3+j]?'checked':''} onchange="db.done[${i*3+j}]=this.checked;save()">${v}</label>`).join('')}${goBtn(T('เริ่ม','Start'),['learn','practice','mock'][i])}</article>`).join('')}<article>${rules()}</article></div>`
 }
 function render(){
+ stopTrace()
+ stopFilm()
  document.documentElement.lang=en?'en':'th'
  document.documentElement.classList.toggle('dark',db.dark??matchMedia('(prefers-color-scheme:dark)').matches)
- document.querySelector('nav').innerHTML=['home','learn','practice','mock','stats'].map((p,i)=>goBtn([T('หน้าหลัก','Home'),T('บทเรียน','Learn'),T('ฝึกโจทย์','Practice'),T('สอบจำลอง','Mock'),T('สถิติ','Stats')][i],p,page==p?'on':'')).join('')
- document.querySelector('aside').innerHTML=btn(en?'TH':'EN','db.en=en=!en;save();render()')+btn(document.documentElement.classList.contains('dark')?'☀':'☾',"db.dark=!document.documentElement.classList.contains('dark');save();render()")
- main.innerHTML=(db.run&&page!='play'?`<div class="spread strip">${goBtn(T('กลับไปทำชุดเดิม','Resume current set'),'play','primary')}<span id="timer"></span></div>`:'')+({home,learn,practice,mock:mockPage,play,result,stats,plan}[page])()+
+ document.querySelector('nav').innerHTML=['home','learn','practice','mock','stats'].map((p,i)=>goBtn(ico(p)+[T('หน้าหลัก','Home'),T('บทเรียน','Learn'),T('ฝึกโจทย์','Practice'),T('สอบจำลอง','Mock'),T('สถิติ','Stats')][i],p,(page==p||page=='play'&&p==(db.run?.end?'mock':'practice')||page=='result'&&p=='stats')?'on':'')).join('')
+ document.querySelector('aside').innerHTML=btn(en?'TH':'EN','db.en=en=!en;save();render()')+btn(ico(document.documentElement.classList.contains('dark')?'sun':'moon')+'<span class=sr>'+T('เปลี่ยนธีม','Switch theme')+'</span>',"db.dark=!document.documentElement.classList.contains('dark');save();render()")
+ main.className='wrap screen-'+page
+ main.innerHTML=(db.run&&page!='play'&&page!='home'?`<div class="spread strip">${goBtn(T('กลับไปทำชุดเดิม','Resume current set'),'play','primary')}<span id="timer"></span></div>`:'')+({home,learn,practice,mock:mockPage,play,result,stats,plan}[page])()+
  `<footer>${T('แบบฝึกอิสระสำหรับเตรียมตัวก่อนสอบ · เก็บผลในเบราว์เซอร์นี้เท่านั้น','Independent prep only · Results saved in this browser only')}</footer>`
  tick()
 }
 render()
+function mockPage(){return `<div class="narrow"><h1>${T('สอบจำลอง','Mock exam')}</h1><article>${names.map((v,i)=>`<div class="spread"><b>${v}</b><span>${counts[i]} ${T('ข้อ','questions')}</span></div><progress max="32" value="${counts[i]}"></progress>`).join('')}<h3>32 MCQ · 60 min</h3><p>${T('ทำรวดเดียว เวลาเดินต่อเมื่อปิดหน้าและตรวจอัตโนมัติเมื่อหมดเวลา กดตัวเลือกซ้ำเพื่อล้างคำตอบ เฉลยหลังส่งเท่านั้น แบบฝึกคิดถูกข้อละ 1 ผิดหรือเว้นได้ 0 ไม่มีเกณฑ์ผ่านอย่างเป็นทางการในอีเมล','One sitting. Time continues when closed and the mock auto-grades at expiry. Click again to deselect. Explanations after submission. Practice scoring gives 1 per correct answer and 0 otherwise. No official cutoff was provided.')}</p>${btn(T('เริ่มจับเวลา 60 นาที','Start 60-minute timer'),"start('mock')",'primary')}</article><details><summary>${T('เตรียมตัวสอบจริง','Real assessment checklist')}</summary>${rules()}</details></div>`}
